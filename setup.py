@@ -3,7 +3,7 @@
 from setuptools import setup, find_packages
 
 NAME = "asposehtmlcloud"
-VERSION = "26.7.1"
+VERSION = "26.7.2"
 # To install the library, run the following
 #
 # python setup.py install
@@ -51,7 +51,7 @@ setup(
 		"epub2xps",
 		"convert"],
     install_requires=REQUIRES,
-    packages=find_packages(),
+    packages=find_packages(exclude=("test", "test.*")),
     include_package_data=True,
     long_description=long_description,
 	long_description_content_type="text/markdown"

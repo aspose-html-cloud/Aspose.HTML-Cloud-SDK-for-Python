@@ -98,7 +98,10 @@ dist/asposehtmlcloud-26.7.1.tar.gz
 > Setuptools may print deprecation warnings about `setup.py` and license
 > classifiers. They are informational and do not block the build.
 
-### Sanity check (optional)
+### Verify the distributions
+
+Inspect both archives before uploading. The wheel and source distribution must
+not include the `test/` directory or credentials; never reuse an old build.
 
 ```powershell
 python -m twine check dist/*
@@ -108,14 +111,16 @@ python -m twine check dist/*
 
 ## 4. Upload to PyPI
 
-### 4.1 With inline token
+### 4.1 With environment variables
 
 ```powershell
-python -m twine upload dist/* -u __token__ -p "pypi-<your-token-here>"
+$env:TWINE_USERNAME = "__token__"
+# Set TWINE_PASSWORD securely in the environment, without putting it in the command line.
+python -m twine upload dist/*
 ```
 
-Username is literally the string `__token__` — the token itself goes in the
-password position.
+The token is supplied through `TWINE_PASSWORD`. Do not pass it on the command
+line, where it may be recorded or visible to other processes.
 
 ### 4.2 With `.pypirc`
 
@@ -170,7 +175,8 @@ Use [TestPyPI](https://test.pypi.org/) before hitting production:
 2. Upload:
 
    ```powershell
-   python -m twine upload --repository-url https://test.pypi.org/legacy/ dist/* -u __token__ -p "pypi-<test-token>"
+  # Set TWINE_USERNAME and the separate TestPyPI TWINE_PASSWORD securely first.
+  python -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*
    ```
 
 3. Install to verify:
