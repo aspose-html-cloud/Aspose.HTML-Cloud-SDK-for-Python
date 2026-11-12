@@ -184,6 +184,36 @@ class TestHtmlApi(unittest.TestCase):
             print("Info: " + str(ex))
             raise ex
 
+    def test_convert_local_to_local_html_to_multipage_image_returns_zip(self):
+        # A long document renders to several images; the API must pack them into
+        # an archive named after the requested output file: "<output>.zip".
+        input_file = TestHelper.get_local_folder() + "html_file_long.html"
+        formats = ["png", "jpeg", "bmp", "gif"]
+        options = {
+            'width': 1000,
+            'height': 300,
+            'topmargin': 10,
+            'bottommargin': 10,
+            'leftmargin': 10,
+            'rightmargin': 10
+        }
+        try:
+            for ext in formats:
+                with self.subTest(format=ext):
+                    output_name = TestHelper.get_local_dest_folder() + "testfile." + ext
+                    res = self.convertApi.convert_local_to_local(input_file=input_file, output_file=output_name,
+                                                                 options=options)
+                    self.assertTrue(res.status == 'completed')
+                    self.assertTrue(os.path.exists(res.file))
+                    self.assertTrue(os.path.getsize(res.file) > 0)
+                    expected = "testfile." + ext + ".zip"
+                    self.assertIn(expected, os.path.basename(res.file).lower(),
+                                  "Multi-page result must be named " + expected + ", got " + res.file)
+        except ApiException as ex:
+            print("Exception")
+            print("Info: " + str(ex))
+            raise ex
+
 ###############################################################
 #           Html conversion local to storage tests
 ###############################################################
@@ -407,6 +437,27 @@ class TestHtmlApi(unittest.TestCase):
                 exist = self.storageApi.object_exists(res.file)
                 self.assertTrue(exist.exists)
                 self.assertTrue(not exist.is_folder)
+        except ApiException as ex:
+            print("Exception")
+            print("Info: " + str(ex))
+            raise ex
+
+    def test_convert_storage_to_storage_html_to_pdf_lands_at_requested_path(self):
+        # The output path is passed exactly as a user would write it (no leading "/").
+        # The result must be stored at that path, not wherever the API reports it.
+        file_in_storage = "PythonStorageToStorageSrc/" + os.path.basename(self.input_file)
+        res = self.storageApi.upload_file("PythonStorageToStorageSrc", self.input_file)
+        self.assertTrue(len(res.uploaded) == 1)
+        self.assertTrue(len(res.errors) == 0)
+        output_name = "PythonStorageToStorageRequestedPath/test1.pdf"
+        try:
+            res = self.convertApi.convert_storage_to_storage(input_file=file_in_storage, output_file=output_name,
+                                                             storage_name=None)
+            self.assertTrue(res.status == 'completed')
+            exist = self.storageApi.object_exists(output_name)
+            self.assertTrue(exist.exists,
+                            "Result not found at requested path " + output_name + "; API reported " + str(res.file))
+            self.assertTrue(not exist.is_folder)
         except ApiException as ex:
             print("Exception")
             print("Info: " + str(ex))

@@ -89,5 +89,31 @@ class TestVectorizeToSvgApi(unittest.TestCase):
             raise ex
 
 
+###############################################################
+#           Images to SVG vectorization storage to storage tests
+###############################################################
+
+    def test_vectorize_storage_to_storage_png_to_svg_lands_at_requested_path(self):
+        # The output path is passed exactly as a user would write it (no leading "/").
+        # The result must be stored at that path, not wherever the API reports it.
+        res = self.storageApi.upload_file("PythonVectorizeStorageToStorageSrc", self.input_file + "png")
+        self.assertTrue(len(res.uploaded) == 1)
+        self.assertTrue(len(res.errors) == 0)
+        file_in_storage = "PythonVectorizeStorageToStorageSrc/car.png"
+        output_name = "PythonVectorizeStorageToStorageDest/car.svg"
+        try:
+            res = self.api.vectorize_storage_to_storage(input_file=file_in_storage, output_file=output_name,
+                                                        storage_name=None)
+            self.assertTrue(res.status == 'completed')
+            exist = self.storageApi.object_exists(output_name)
+            self.assertTrue(exist.exists,
+                            "Result not found at requested path " + output_name + "; API reported " + str(res.file))
+            self.assertTrue(not exist.is_folder)
+        except ApiException as ex:
+            print("Exception")
+            print("Info: " + str(ex))
+            raise ex
+
+
 if __name__ == '__main__':
     unittest.main()
