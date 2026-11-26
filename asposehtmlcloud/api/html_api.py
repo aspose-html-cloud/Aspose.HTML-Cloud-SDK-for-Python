@@ -352,7 +352,7 @@ class HtmlApi(object):
         out_folder, out_file = os.path.split(dest)
 
         if not dest_in_local:
-            out_file = dest
+            out_file = self.__to_storage_path(dest)
 
         input_format = 'html'
 
@@ -424,6 +424,15 @@ class HtmlApi(object):
             self.__move_file(d, out_folder)
             res.file = out_folder + '/' + os.path.basename(res.file)
         return res
+
+    @classmethod
+    def __to_storage_path(cls, path):
+        # The API treats an OutputFile without a leading "/" as a bare file name and
+        # writes the result to a temporary "<guid>/" folder. For a storage destination
+        # the path must be absolute; URLs with a scheme ("storage://...") pass through.
+        if '://' in path or path.startswith('/'):
+            return path
+        return '/' + path
 
     @classmethod
     def __move_file(cls, src_file, dst_dir):
