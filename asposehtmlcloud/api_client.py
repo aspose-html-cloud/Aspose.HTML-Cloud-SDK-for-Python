@@ -85,7 +85,7 @@ class ApiClient(six.with_metaclass(TypeWithDefault, object)):
 
         #Set identity SDK
         self.default_headers['x-aspose-client'] = "aspose.html-cloud python sdk"
-        self.default_headers['x-aspose-client-version'] = "26.7.2"
+        self.default_headers['x-aspose-client-version'] = "26.12.1"
 
         self.cookie = cookie
         # Set default User-Agent.

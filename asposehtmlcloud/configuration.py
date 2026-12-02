@@ -262,5 +262,5 @@ class Configuration(six.with_metaclass(TypeWithDefault, object)):
                "OS: {env}\n"\
                "Python Version: {pyversion}\n"\
                "Version of the API: 18.04\n"\
-               "SDK Package Version: 1.0.1".\
+               "SDK Package Version: 26.12.1".\
                format(env=sys.platform, pyversion=sys.version)

@@ -24,7 +24,7 @@ copyright = u'2022, Aspose'
 author = u'Aspose'
 
 # The short X.Y version
-version = u'22.12.1'
+version = u'26.12.1'
 # The full version, including alpha/beta/rc tags
 release = u'rc'
 
